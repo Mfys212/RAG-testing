@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ChatBot RAG</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f3f3;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .chat-container {
+        width: 400px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .chat-box {
+        height: 500px;
+        padding: 15px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .msg {
+        padding: 10px 14px;
+        border-radius: 8px;
+        max-width: 80%;
+    }
+    .user {
+        align-self: flex-end;
+        background: #0084ff;
+        color: white;
+    }
+    .bot {
+        align-self: flex-start;
+        background: #e5e5e5;
+    }
+    .input-box {
+        display: flex;
+        border-top: 1px solid #ddd;
+    }
+    input {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+    button {
+        padding: 12px 20px;
+        border: none;
+        background: #0084ff;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+    }
+</style>
+</head>
+
+<body>
+<div class="chat-container">
+    <div class="chat-box" id="chat-box"></div>
+
+    <div class="input-box">
+        <input id="prompt" type="text" placeholder="Tulis pesan..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("prompt");
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    input.value = "";
+
+    try {
+        const response = await fetch("http://localhost:8000/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: text })
+        });
+
+        const data = await response.json();
+        addMessage(data.answer, "bot");
+
+    } catch (err) {
+        addMessage("Error: Tidak bisa konek ke API.", "bot");
+    }
+}
+
+function addMessage(msg, sender) {
+    const chatBox = document.getElementById("chat-box");
+    const div = document.createElement("div");
+    div.className = `msg ${sender}`;
+    div.textContent = msg;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
